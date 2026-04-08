@@ -1,0 +1,1707 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>webroken</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Bebas+Neue&family=DM+Sans:wght@300;400&display=swap" rel="stylesheet">
+<style>
+/* =========================================
+   CSS VARIABLES & RESET
+   ========================================= */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #000000;
+  --bg2: #080808;
+  --bg3: #0d0d0d;
+  --surface: #111111;
+  --border: #1e1e1e;
+  --text: #c8c8c8;
+  --text-dim: #555;
+  --text-muted: #333;
+  --accent: #ffffff;
+  --accent2: #888;
+  --white: #ffffff;
+  --red: #8b0000;
+  --red-soft: #c0392b;
+  --noise-opacity: 0.04;
+  --heading-font: 'Bebas Neue', sans-serif;
+  --body-font: 'Cormorant Garamond', serif;
+  --ui-font: 'DM Sans', sans-serif;
+}
+
+[data-theme="light"] {
+  --bg: #f0ede8;
+  --bg2: #e8e4df;
+  --bg3: #ddd9d3;
+  --surface: #e0dbd5;
+  --border: #c8c3bc;
+  --text: #1a1a1a;
+  --text-dim: #5a5a5a;
+  --text-muted: #999;
+  --accent: #000000;
+  --accent2: #333;
+  --noise-opacity: 0.02;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--body-font);
+  background: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+  cursor: default;
+  transition: background 0.6s ease, color 0.4s ease;
+}
+
+/* Noise texture overlay */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+  opacity: var(--noise-opacity);
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--text-muted); }
+
+/* =========================================
+   NAVIGATION
+   ========================================= */
+nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 40px;
+  background: linear-gradient(to bottom, var(--bg), transparent);
+}
+
+.nav-logo {
+  font-family: var(--heading-font);
+  font-size: 1.6rem;
+  letter-spacing: 0.2em;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.nav-links {
+  display: flex;
+  gap: 32px;
+  list-style: none;
+  align-items: center;
+}
+
+.nav-links a {
+  font-family: var(--ui-font);
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  text-decoration: none;
+  transition: color 0.3s;
+}
+
+.nav-links a:hover { color: var(--accent); }
+
+.theme-toggle {
+  width: 36px;
+  height: 20px;
+  background: var(--border);
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  cursor: pointer;
+  position: relative;
+  transition: background 0.3s;
+}
+
+.theme-toggle::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--text-dim);
+  transition: transform 0.3s, background 0.3s;
+}
+
+[data-theme="light"] .theme-toggle::after {
+  transform: translateX(16px);
+  background: var(--accent);
+}
+
+/* =========================================
+   HERO SECTION
+   ========================================= */
+#hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  padding: 0 20px;
+}
+
+.hero-bg-image {
+  position: absolute;
+  inset: 0;
+  background: 
+    radial-gradient(ellipse at 20% 50%, rgba(139,0,0,0.06) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 20%, rgba(20,20,20,0.8) 0%, transparent 60%);
+  z-index: 0;
+}
+
+/* Faint cityscape silhouette via CSS */
+.hero-city {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 200px;
+  background: linear-gradient(to top, var(--bg), transparent);
+  z-index: 1;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+}
+
+.hero-eyebrow {
+  font-family: var(--ui-font);
+  font-size: 0.65rem;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 24px;
+  opacity: 0;
+  animation: fadeUp 1s 0.5s forwards;
+}
+
+.hero-title {
+  font-family: var(--heading-font);
+  font-size: clamp(80px, 18vw, 220px);
+  line-height: 0.85;
+  letter-spacing: -0.02em;
+  color: var(--accent);
+  position: relative;
+  text-shadow:
+    0 0 60px rgba(255,255,255,0.03),
+    2px 2px 0px rgba(255,255,255,0.05),
+    4px 4px 0px rgba(0,0,0,0.5),
+    6px 6px 0px rgba(0,0,0,0.3),
+    8px 8px 20px rgba(0,0,0,0.8);
+  transform-style: preserve-3d;
+  perspective: 1000px;
+  opacity: 0;
+  animation: heroIn 1.2s 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  min-height: 1.2em;
+}
+
+[data-theme="light"] .hero-title {
+  text-shadow:
+    2px 2px 0px rgba(0,0,0,0.1),
+    4px 4px 0px rgba(0,0,0,0.08),
+    6px 6px 0px rgba(0,0,0,0.05),
+    8px 8px 20px rgba(0,0,0,0.15);
+}
+
+.hero-title .cursor {
+  display: inline-block;
+  width: 4px;
+  background: var(--accent);
+  animation: blink 0.8s step-end infinite;
+  margin-left: 4px;
+  vertical-align: baseline;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+.hero-sub {
+  font-family: var(--body-font);
+  font-style: italic;
+  font-size: clamp(1rem, 2.5vw, 1.4rem);
+  color: var(--text-dim);
+  margin-top: 24px;
+  letter-spacing: 0.05em;
+  opacity: 0;
+  animation: fadeUp 1s 1.4s forwards;
+}
+
+.hero-scroll {
+  position: absolute;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  opacity: 0;
+  animation: fadeUp 1s 2s forwards;
+}
+
+.hero-scroll span {
+  font-family: var(--ui-font);
+  font-size: 0.6rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.scroll-line {
+  width: 1px;
+  height: 50px;
+  background: linear-gradient(to bottom, var(--text-muted), transparent);
+  animation: scrollPulse 2s ease-in-out infinite;
+}
+
+@keyframes scrollPulse {
+  0%, 100% { opacity: 0.3; transform: scaleY(1); }
+  50% { opacity: 1; transform: scaleY(1.2); }
+}
+
+@keyframes heroIn {
+  from { opacity: 0; transform: translateY(60px) rotateX(20deg); }
+  to { opacity: 1; transform: translateY(0) rotateX(0); }
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* =========================================
+   SECTION BASE STYLES
+   ========================================= */
+section {
+  padding: 120px 40px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.section-label {
+  font-family: var(--ui-font);
+  font-size: 0.6rem;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+}
+
+.section-title {
+  font-family: var(--heading-font);
+  font-size: clamp(40px, 6vw, 80px);
+  letter-spacing: 0.05em;
+  color: var(--accent);
+  line-height: 0.9;
+  margin-bottom: 60px;
+}
+
+.divider {
+  width: 100%;
+  height: 1px;
+  background: var(--border);
+  margin: 0;
+}
+
+/* =========================================
+   LOVE FACTS SECTION
+   ========================================= */
+#facts {
+  padding: 120px 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+#facts .inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 40px;
+}
+
+.facts-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--border);
+  margin-top: 60px;
+}
+
+.fact-card {
+  background: var(--bg);
+  padding: 50px 40px;
+  position: relative;
+  overflow: hidden;
+  transition: background 0.4s;
+  cursor: default;
+}
+
+.fact-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--text-muted), transparent);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+.fact-card:hover {
+  background: var(--bg3);
+}
+
+.fact-card:hover::before { opacity: 1; }
+
+.fact-number {
+  font-family: var(--heading-font);
+  font-size: 5rem;
+  color: var(--text-muted);
+  opacity: 0.3;
+  line-height: 1;
+  margin-bottom: 20px;
+}
+
+.fact-text {
+  font-size: 1.1rem;
+  line-height: 1.8;
+  color: var(--text);
+  font-style: italic;
+}
+
+.fact-source {
+  margin-top: 16px;
+  font-family: var(--ui-font);
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+/* Image break sections */
+.image-break {
+  width: 100%;
+  height: 400px;
+  position: relative;
+  overflow: hidden;
+  margin: 0;
+}
+
+.image-break img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.4) contrast(1.2) grayscale(0.3);
+  transition: transform 8s ease;
+}
+
+.image-break:hover img { transform: scale(1.05); }
+
+.image-break-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, var(--bg) 0%, transparent 30%, transparent 70%, var(--bg) 100%);
+}
+
+.image-break-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--body-font);
+  font-style: italic;
+  font-size: clamp(1.2rem, 3vw, 2rem);
+  color: rgba(255,255,255,0.5);
+  text-align: center;
+  padding: 40px;
+  letter-spacing: 0.05em;
+}
+
+[data-theme="light"] .image-break-text { color: rgba(0,0,0,0.4); }
+
+/* =========================================
+   DRAWING CANVAS SECTION
+   ========================================= */
+#canvas-section {
+  padding: 120px 40px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.canvas-wrapper {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.canvas-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.tool-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tool-group label {
+  font-family: var(--ui-font);
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.canvas-btn {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 6px 14px;
+  font-family: var(--ui-font);
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s;
+  border-radius: 2px;
+}
+
+.canvas-btn:hover, .canvas-btn.active {
+  background: var(--accent);
+  color: var(--bg);
+  border-color: var(--accent);
+}
+
+.color-swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: border-color 0.2s;
+  flex-shrink: 0;
+}
+
+.color-swatch.active { border-color: var(--accent); }
+
+#drawCanvas {
+  display: block;
+  width: 100%;
+  height: 500px;
+  cursor: crosshair;
+  background: #050505;
+}
+
+[data-theme="light"] #drawCanvas { background: #f5f2ee; }
+
+.canvas-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-top: 1px solid var(--border);
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.canvas-title-input {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  font-family: var(--body-font);
+  font-size: 1rem;
+  padding: 4px 0;
+  outline: none;
+  width: 250px;
+  font-style: italic;
+  transition: border-color 0.3s;
+}
+
+.canvas-title-input::placeholder { color: var(--text-muted); }
+.canvas-title-input:focus { border-color: var(--text-dim); }
+
+.size-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 80px;
+  height: 2px;
+  background: var(--border);
+  outline: none;
+  cursor: pointer;
+}
+
+.size-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--text-dim);
+  cursor: pointer;
+}
+
+/* Gallery */
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 2px;
+  margin-top: 40px;
+}
+
+.gallery-item {
+  position: relative;
+  aspect-ratio: 4/3;
+  overflow: hidden;
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.gallery-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s ease, filter 0.4s;
+  filter: grayscale(0.2);
+}
+
+.gallery-item:hover img { transform: scale(1.05); filter: grayscale(0); }
+
+.gallery-item-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 20px;
+  background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
+  transform: translateY(100%);
+  transition: transform 0.4s;
+}
+
+.gallery-item:hover .gallery-item-overlay { transform: translateY(0); }
+
+.gallery-item-title {
+  font-family: var(--body-font);
+  font-style: italic;
+  color: rgba(255,255,255,0.8);
+  font-size: 1rem;
+}
+
+.gallery-empty {
+  grid-column: 1/-1;
+  text-align: center;
+  padding: 60px;
+  color: var(--text-muted);
+  font-style: italic;
+  font-size: 1.1rem;
+  border: 1px dashed var(--border);
+}
+
+/* =========================================
+   CONFESSIONS SECTION
+   ========================================= */
+#confessions {
+  padding: 120px 40px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.confession-form {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 40px;
+  margin-bottom: 60px;
+}
+
+.confession-textarea {
+  width: 100%;
+  min-height: 150px;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  font-family: var(--body-font);
+  font-size: 1.15rem;
+  line-height: 1.8;
+  padding: 16px 0;
+  outline: none;
+  resize: none;
+  font-style: italic;
+  transition: border-color 0.3s;
+}
+
+.confession-textarea::placeholder { color: var(--text-muted); font-style: italic; }
+.confession-textarea:focus { border-color: var(--text-dim); }
+
+.confession-submit-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 20px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.confession-anon {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--ui-font);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.confession-anon input {
+  accent-color: var(--text-dim);
+}
+
+.submit-btn {
+  background: transparent;
+  border: 1px solid var(--text-muted);
+  color: var(--text-dim);
+  padding: 10px 28px;
+  font-family: var(--ui-font);
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.submit-btn:hover {
+  background: var(--accent);
+  color: var(--bg);
+  border-color: var(--accent);
+}
+
+.confessions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.confession-item {
+  background: var(--bg2);
+  padding: 30px 40px;
+  border-left: 2px solid transparent;
+  transition: border-color 0.3s, background 0.3s;
+  animation: confessionIn 0.5s ease forwards;
+}
+
+.confession-item:hover {
+  background: var(--surface);
+  border-left-color: var(--text-muted);
+}
+
+@keyframes confessionIn {
+  from { opacity: 0; transform: translateX(-10px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.confession-text {
+  font-style: italic;
+  font-size: 1.1rem;
+  line-height: 1.8;
+  color: var(--text);
+  margin-bottom: 12px;
+}
+
+.confession-meta {
+  font-family: var(--ui-font);
+  font-size: 0.6rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  display: flex;
+  gap: 16px;
+}
+
+.confession-like {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-family: var(--ui-font);
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.3s;
+  padding: 0;
+}
+
+.confession-like:hover { color: var(--red-soft); }
+.confession-like.liked { color: var(--red-soft); }
+
+/* =========================================
+   BOUQUET BUILDER
+   ========================================= */
+#bouquets {
+  padding: 120px 40px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.bouquet-builder {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  margin-top: 60px;
+}
+
+.bouquet-palette {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 30px;
+}
+
+.palette-title {
+  font-family: var(--ui-font);
+  font-size: 0.6rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 20px;
+}
+
+.flowers-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.flower-btn {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  padding: 16px 8px;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.flower-btn:hover { background: var(--border); }
+
+.flower-emoji { font-size: 1.8rem; }
+
+.flower-name {
+  font-family: var(--ui-font);
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  color: var(--text-dim);
+  text-transform: uppercase;
+}
+
+.flower-meaning {
+  font-size: 0.65rem;
+  font-style: italic;
+  color: var(--text-muted);
+}
+
+.bouquet-preview {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 30px;
+  display: flex;
+  flex-direction: column;
+}
+
+.bouquet-display {
+  flex: 1;
+  min-height: 200px;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 4px;
+  padding: 20px;
+  background: var(--bg3);
+  border: 1px dashed var(--border);
+  margin-bottom: 20px;
+  font-size: 2rem;
+}
+
+.bouquet-display-empty {
+  width: 100%;
+  text-align: center;
+  font-style: italic;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  margin: auto;
+}
+
+.bouquet-flower-item {
+  animation: flowerPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  cursor: pointer;
+  font-size: 1.8rem;
+}
+
+.bouquet-flower-item:hover { transform: scale(1.3); }
+
+@keyframes flowerPop {
+  from { transform: scale(0) rotate(-20deg); opacity: 0; }
+  to { transform: scale(1) rotate(0); opacity: 1; }
+}
+
+.bouquet-message-input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  font-family: var(--body-font);
+  font-size: 1rem;
+  padding: 8px 0;
+  outline: none;
+  font-style: italic;
+  margin-bottom: 16px;
+}
+
+.bouquet-message-input::placeholder { color: var(--text-muted); }
+
+.bouquet-recipient-input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  font-family: var(--ui-font);
+  font-size: 0.8rem;
+  padding: 8px 0;
+  outline: none;
+  letter-spacing: 0.05em;
+  margin-bottom: 20px;
+}
+
+.bouquet-recipient-input::placeholder { color: var(--text-muted); }
+
+.bouquet-controls {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Bouquet gallery */
+.bouquet-gallery {
+  margin-top: 60px;
+}
+
+.bouquet-gallery-title {
+  font-family: var(--ui-font);
+  font-size: 0.6rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 20px;
+}
+
+.bouquets-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1px;
+  background: var(--border);
+}
+
+.bouquet-card {
+  background: var(--bg);
+  padding: 30px;
+  transition: background 0.3s;
+}
+
+.bouquet-card:hover { background: var(--surface); }
+
+.bouquet-flowers-display {
+  font-size: 1.5rem;
+  letter-spacing: 4px;
+  margin-bottom: 12px;
+  line-height: 1.6;
+}
+
+.bouquet-to {
+  font-family: var(--ui-font);
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.bouquet-msg {
+  font-style: italic;
+  font-size: 1rem;
+  color: var(--text-dim);
+  line-height: 1.6;
+}
+
+/* =========================================
+   FOOTER
+   ========================================= */
+footer {
+  border-top: 1px solid var(--border);
+  padding: 60px 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 100%;
+}
+
+.footer-logo {
+  font-family: var(--heading-font);
+  font-size: 2.5rem;
+  letter-spacing: 0.15em;
+  color: var(--text-muted);
+}
+
+.footer-tagline {
+  font-style: italic;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+/* =========================================
+   MARQUEE
+   ========================================= */
+.marquee-container {
+  overflow: hidden;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 16px 0;
+  background: var(--bg2);
+}
+
+.marquee-track {
+  display: flex;
+  gap: 60px;
+  animation: marquee 30s linear infinite;
+  white-space: nowrap;
+}
+
+.marquee-track span {
+  font-family: var(--heading-font);
+  font-size: 1rem;
+  letter-spacing: 0.3em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.marquee-dot {
+  color: var(--red) !important;
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* =========================================
+   TOAST NOTIFICATION
+   ========================================= */
+.toast {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 14px 20px;
+  font-family: var(--ui-font);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  z-index: 9998;
+  transform: translateY(100px);
+  opacity: 0;
+  transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.toast.show {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+/* =========================================
+   RESPONSIVE
+   ========================================= */
+@media (max-width: 768px) {
+  nav { padding: 16px 20px; }
+  .nav-links { display: none; }
+  section { padding: 80px 20px; }
+  .facts-grid { grid-template-columns: 1fr; }
+  .bouquet-builder { grid-template-columns: 1fr; }
+  footer { flex-direction: column; gap: 20px; text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAVIGATION -->
+<nav>
+  <a href="#hero" class="nav-logo">WB</a>
+  <ul class="nav-links">
+    <li><a href="#facts">Facts</a></li>
+    <li><a href="#canvas-section">Draw</a></li>
+    <li><a href="#confessions">Confess</a></li>
+    <li><a href="#bouquets">Bouquets</a></li>
+    <li><button class="theme-toggle" onclick="toggleTheme()" title="Toggle theme"></button></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg-image"></div>
+  <div class="hero-city"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">a space for the ones who feel too much</p>
+    <h1 class="hero-title"><span id="typed-text"></span><span class="cursor">|</span></h1>
+    <p class="hero-sub">where hearts come to bleed in beautiful silence</p>
+  </div>
+  <div class="hero-scroll">
+    <span>scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-container">
+  <div class="marquee-track" id="marqueeTrack">
+    <span>love</span><span class="marquee-dot">◆</span>
+    <span>hurt</span><span class="marquee-dot">◆</span>
+    <span>miss</span><span class="marquee-dot">◆</span>
+    <span>break</span><span class="marquee-dot">◆</span>
+    <span>heal</span><span class="marquee-dot">◆</span>
+    <span>long</span><span class="marquee-dot">◆</span>
+    <span>feel</span><span class="marquee-dot">◆</span>
+    <span>webroken</span><span class="marquee-dot">◆</span>
+    <span>love</span><span class="marquee-dot">◆</span>
+    <span>hurt</span><span class="marquee-dot">◆</span>
+    <span>miss</span><span class="marquee-dot">◆</span>
+    <span>break</span><span class="marquee-dot">◆</span>
+    <span>heal</span><span class="marquee-dot">◆</span>
+    <span>long</span><span class="marquee-dot">◆</span>
+    <span>feel</span><span class="marquee-dot">◆</span>
+    <span>webroken</span><span class="marquee-dot">◆</span>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- LOVE FACTS -->
+<section id="facts">
+  <div class="inner">
+    <p class="section-label">01 — science of the heart</p>
+    <h2 class="section-title">LOVE<br>FACTS</h2>
+  </div>
+
+  <div class="facts-grid">
+    <div class="fact-card">
+      <div class="fact-number">01</div>
+      <p class="fact-text">Heartbreak is not just a metaphor. The brain processes emotional pain in the same regions as physical pain — rejection literally hurts.</p>
+      <p class="fact-source">— neuropsychology</p>
+    </div>
+    <div class="fact-card">
+      <div class="fact-number">02</div>
+      <p class="fact-text">Looking into the eyes of someone you love for 4 minutes can create feelings of intense closeness — even between strangers.</p>
+      <p class="fact-source">— Arthur Aron, 1997</p>
+    </div>
+    <div class="fact-card">
+      <div class="fact-number">03</div>
+      <p class="fact-text">When you fall in love, 12 areas of the brain work in concert to release euphoria-inducing chemicals like dopamine, oxytocin, and adrenaline.</p>
+      <p class="fact-source">— neuroscience</p>
+    </div>
+    <div class="fact-card">
+      <div class="fact-number">04</div>
+      <p class="fact-text">Cuddling releases natural painkillers. The same system that responds to morphine responds to human touch and closeness.</p>
+      <p class="fact-source">— oxytocin research</p>
+    </div>
+    <div class="fact-card">
+      <div class="fact-number">05</div>
+      <p class="fact-text">The heart speeds up, you lose appetite, you can't sleep — new love activates the same brain pathways as addiction and obsession.</p>
+      <p class="fact-source">— Helen Fisher</p>
+    </div>
+    <div class="fact-card">
+      <div class="fact-number">06</div>
+      <p class="fact-text">Couples who laugh together stay together. Shared laughter is one of the strongest predictors of long-term relationship satisfaction.</p>
+      <p class="fact-source">— relationship psychology</p>
+    </div>
+    <div class="fact-card">
+      <div class="fact-number">07</div>
+      <p class="fact-text">It takes only 4 minutes to decide if you're attracted to someone. Words account for only 7% — body language and tone do the rest.</p>
+      <p class="fact-source">— Albert Mehrabian</p>
+    </div>
+    <div class="fact-card">
+      <div class="fact-number">08</div>
+      <p class="fact-text">Romantic love is biologically indistinguishable from severe obsessive-compulsive disorder in brain scans — both show low serotonin levels.</p>
+      <p class="fact-source">— Donatella Marazziti</p>
+    </div>
+    <div class="fact-card">
+      <div class="fact-number">09</div>
+      <p class="fact-text">People in love subconsciously mimic their partner's gestures, speech patterns, and expressions — a phenomenon called emotional synchrony.</p>
+      <p class="fact-source">— behavioral science</p>
+    </div>
+  </div>
+</section>
+
+<!-- IMAGE BREAK 1 -->
+<div class="image-break">
+  <div style="width:100%;height:100%;background:linear-gradient(135deg, #050505 0%, #111 40%, #0a0a0a 100%); display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden;">
+    <!-- Abstract cityscape via CSS -->
+    <div style="position:absolute;bottom:0;left:0;right:0;display:flex;align-items:flex-end;justify-content:center;gap:8px;padding:0 40px;">
+      <div style="width:30px;height:180px;background:rgba(255,255,255,0.03);"></div>
+      <div style="width:20px;height:120px;background:rgba(255,255,255,0.02);"></div>
+      <div style="width:50px;height:280px;background:rgba(255,255,255,0.04);"></div>
+      <div style="width:25px;height:200px;background:rgba(255,255,255,0.03);"></div>
+      <div style="width:40px;height:320px;background:rgba(255,255,255,0.05);"></div>
+      <div style="width:35px;height:260px;background:rgba(255,255,255,0.03);"></div>
+      <div style="width:20px;height:150px;background:rgba(255,255,255,0.02);"></div>
+      <div style="width:55px;height:380px;background:rgba(255,255,255,0.04);"></div>
+      <div style="width:30px;height:200px;background:rgba(255,255,255,0.03);"></div>
+      <div style="width:20px;height:140px;background:rgba(255,255,255,0.02);"></div>
+      <div style="width:45px;height:290px;background:rgba(255,255,255,0.04);"></div>
+      <div style="width:25px;height:160px;background:rgba(255,255,255,0.03);"></div>
+    </div>
+  </div>
+  <div class="image-break-overlay"></div>
+  <div class="image-break-text">"and I love when u call unexpected, 'cause I hate when the moment's expected"</div>
+</div>
+
+<div class="divider"></div>
+
+<!-- CANVAS / DRAWING -->
+<section id="canvas-section">
+  <p class="section-label">02 — leave your mark</p>
+  <h2 class="section-title">DRAW<br>SOMETHING</h2>
+
+  <div class="canvas-wrapper">
+    <div class="canvas-toolbar">
+      <div class="tool-group">
+        <label>Tool</label>
+        <button class="canvas-btn active" id="btnPen" onclick="setTool('pen')">Pen</button>
+        <button class="canvas-btn" id="btnEraser" onclick="setTool('eraser')">Eraser</button>
+      </div>
+      <div class="tool-group">
+        <label>Size</label>
+        <input type="range" class="size-slider" id="brushSize" min="1" max="40" value="3">
+      </div>
+      <div class="tool-group">
+        <label>Color</label>
+        <div class="color-swatch active" style="background:#ffffff" onclick="setColor('#ffffff',this)" title="White"></div>
+        <div class="color-swatch" style="background:#888888" onclick="setColor('#888888',this)" title="Grey"></div>
+        <div class="color-swatch" style="background:#8b0000" onclick="setColor('#8b0000',this)" title="Blood red"></div>
+        <div class="color-swatch" style="background:#c0392b" onclick="setColor('#c0392b',this)" title="Red"></div>
+        <div class="color-swatch" style="background:#2c2c2c" onclick="setColor('#2c2c2c',this)" title="Dark"></div>
+        <div class="color-swatch" style="background:#d4a0a0" onclick="setColor('#d4a0a0',this)" title="Rose"></div>
+        <input type="color" id="customColor" style="width:22px;height:22px;border:none;background:none;cursor:pointer;padding:0;border-radius:50%;overflow:hidden;" title="Custom color" onchange="setColor(this.value, null)">
+      </div>
+      <div class="tool-group" style="margin-left:auto">
+        <button class="canvas-btn" onclick="clearCanvas()">Clear</button>
+      </div>
+    </div>
+
+    <canvas id="drawCanvas"></canvas>
+
+    <div class="canvas-actions">
+      <input type="text" class="canvas-title-input" id="artTitle" placeholder="name your piece...">
+      <div style="display:flex;gap:8px;">
+        <button class="canvas-btn" onclick="saveToGallery()">Save to Gallery</button>
+        <button class="canvas-btn" onclick="downloadCanvas()">Download</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gallery -->
+  <div style="margin-top:60px;">
+    <p class="section-label">shared gallery — art from the broken</p>
+    <div class="gallery-grid" id="galleryGrid">
+      <div class="gallery-empty" id="galleryEmpty">no pieces yet — be the first to draw something</div>
+    </div>
+  </div>
+</section>
+
+<!-- IMAGE BREAK 2 - Flower -->
+<div class="image-break" style="height:350px;">
+  <div style="width:100%;height:100%;background:radial-gradient(ellipse at 30% 50%, rgba(15,15,15,1) 0%, #050505 100%);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;">
+    <!-- CSS flower -->
+    <div style="font-size:8rem;opacity:0.15;filter:grayscale(1) contrast(2);user-select:none;">🌸</div>
+  </div>
+  <div class="image-break-overlay"></div>
+  <div class="image-break-text">every petal holds a word you never said</div>
+</div>
+
+<div class="divider"></div>
+
+<!-- CONFESSIONS -->
+<section id="confessions">
+  <p class="section-label">03 — say it here</p>
+  <h2 class="section-title">CONFESS<br>YOUR HEART</h2>
+
+  <div class="confession-form">
+    <textarea class="confession-textarea" id="confessionText" placeholder="say what you never could out loud..."></textarea>
+    <div class="confession-submit-row">
+      <label class="confession-anon">
+        <input type="checkbox" id="anonCheck" checked>
+        post anonymously
+      </label>
+      <div style="display:flex;gap:12px;align-items:center;">
+        <input type="text" id="confessionName" placeholder="your name (optional)" style="background:transparent;border:none;border-bottom:1px solid var(--border);color:var(--text);font-family:var(--ui-font);font-size:0.7rem;padding:4px 0;outline:none;letter-spacing:0.1em;width:160px;">
+        <button class="submit-btn" onclick="submitConfession()">Whisper</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="confessions-list" id="confessionsList"></div>
+</section>
+
+<!-- IMAGE BREAK 3 - Cards -->
+<div class="image-break" style="height:300px;">
+  <div style="width:100%;height:100%;background:#060606;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;">
+    <div style="position:absolute;display:flex;gap:-10px;transform:rotate(-5deg);">
+      <div style="width:60px;height:90px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);border-radius:4px;transform:rotate(-8deg) translateX(20px);display:flex;align-items:center;justify-content:center;font-size:1.5rem;color:rgba(255,255,255,0.2);">♠</div>
+      <div style="width:60px;height:90px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);border-radius:4px;transform:rotate(-3deg);display:flex;align-items:center;justify-content:center;font-size:1.5rem;color:rgba(139,0,0,0.4);">♥</div>
+      <div style="width:60px;height:90px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);border-radius:4px;transform:rotate(5deg) translateX(-10px);display:flex;align-items:center;justify-content:center;font-size:1.5rem;color:rgba(255,255,255,0.2);">♣</div>
+    </div>
+  </div>
+  <div class="image-break-overlay"></div>
+  <div class="image-break-text">love is the only game where losing feels like winning</div>
+</div>
+
+<div class="divider"></div>
+
+<!-- BOUQUET BUILDER -->
+<section id="bouquets">
+  <p class="section-label">04 — for someone you love</p>
+  <h2 class="section-title">BUILD A<br>BOUQUET</h2>
+
+  <div class="bouquet-builder">
+    <!-- Flower palette -->
+    <div class="bouquet-palette">
+      <p class="palette-title">choose your flowers</p>
+      <div class="flowers-grid" id="flowersGrid"></div>
+    </div>
+
+    <!-- Preview -->
+    <div class="bouquet-preview">
+      <p class="palette-title">your bouquet</p>
+      <div class="bouquet-display" id="bouquetDisplay">
+        <span class="bouquet-display-empty">tap flowers to build your bouquet</span>
+      </div>
+      <input type="text" class="bouquet-recipient-input" id="bouquetTo" placeholder="to: (who is this for?)">
+      <textarea class="bouquet-message-input" id="bouquetMessage" placeholder="a small note..."></textarea>
+      <div class="bouquet-controls">
+        <button class="canvas-btn" onclick="clearBouquet()">Clear</button>
+        <button class="submit-btn" onclick="sendBouquet()">Send Bouquet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shared bouquets -->
+  <div class="bouquet-gallery">
+    <p class="bouquet-gallery-title">bouquets sent into the void</p>
+    <div class="bouquets-list" id="bouquetsList"></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">WEBROKEN</div>
+  <p class="footer-tagline" style="font-style:italic;font-size:0.9rem;color:var(--text-muted);">feel everything. regret nothing.</p>
+</footer>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// =========================================
+// TYPING ANIMATION
+// =========================================
+const words = ['WEBROKEN', 'HEARTFELT', 'AFTER DARK', 'WEBROKEN'];
+let wordIndex = 0;
+let charIndex = 0;
+let isDeleting = false;
+const typedEl = document.getElementById('typed-text');
+
+function type() {
+  const current = words[wordIndex];
+  if (isDeleting) {
+    typedEl.textContent = current.substring(0, charIndex - 1);
+    charIndex--;
+  } else {
+    typedEl.textContent = current.substring(0, charIndex + 1);
+    charIndex++;
+  }
+
+  let speed = isDeleting ? 60 : 100;
+
+  if (!isDeleting && charIndex === current.length) {
+    if (wordIndex === words.length - 1) return; // stop on last word
+    speed = 2000;
+    isDeleting = true;
+  } else if (isDeleting && charIndex === 0) {
+    isDeleting = false;
+    wordIndex = (wordIndex + 1) % words.length;
+    speed = 400;
+  }
+
+  setTimeout(type, speed);
+}
+
+setTimeout(type, 1800);
+
+// =========================================
+// THEME TOGGLE
+// =========================================
+function toggleTheme() {
+  const html = document.documentElement;
+  const current = html.getAttribute('data-theme');
+  html.setAttribute('data-theme', current === 'dark' ? 'light' : 'dark');
+}
+
+// =========================================
+// TOAST
+// =========================================
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// =========================================
+// DRAWING CANVAS
+// =========================================
+const canvas = document.getElementById('drawCanvas');
+const ctx = canvas.getContext('2d');
+let drawing = false;
+let currentTool = 'pen';
+let currentColor = '#ffffff';
+let brushSize = 3;
+let lastX = 0, lastY = 0;
+
+function resizeCanvas() {
+  const rect = canvas.getBoundingClientRect();
+  const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  canvas.width = rect.width;
+  canvas.height = 500;
+  ctx.putImageData(imageData, 0, 0);
+  fillCanvasBg();
+}
+
+function fillCanvasBg() {
+  const isDark = document.documentElement.getAttribute('data-theme') !== 'light';
+  ctx.fillStyle = isDark ? '#050505' : '#f5f2ee';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+}
+
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+function getPos(e) {
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  if (e.touches) {
+    return {
+      x: (e.touches[0].clientX - rect.left) * scaleX,
+      y: (e.touches[0].clientY - rect.top) * scaleY
+    };
+  }
+  return {
+    x: (e.clientX - rect.left) * scaleX,
+    y: (e.clientY - rect.top) * scaleY
+  };
+}
+
+canvas.addEventListener('mousedown', (e) => {
+  drawing = true;
+  const pos = getPos(e);
+  lastX = pos.x; lastY = pos.y;
+});
+canvas.addEventListener('touchstart', (e) => {
+  e.preventDefault();
+  drawing = true;
+  const pos = getPos(e);
+  lastX = pos.x; lastY = pos.y;
+}, { passive: false });
+
+canvas.addEventListener('mousemove', draw);
+canvas.addEventListener('touchmove', (e) => { e.preventDefault(); draw(e); }, { passive: false });
+canvas.addEventListener('mouseup', () => drawing = false);
+canvas.addEventListener('touchend', () => drawing = false);
+canvas.addEventListener('mouseleave', () => drawing = false);
+
+function draw(e) {
+  if (!drawing) return;
+  const pos = getPos(e);
+  ctx.beginPath();
+  ctx.moveTo(lastX, lastY);
+  ctx.lineTo(pos.x, pos.y);
+  ctx.strokeStyle = currentTool === 'eraser' 
+    ? (document.documentElement.getAttribute('data-theme') === 'light' ? '#f5f2ee' : '#050505')
+    : currentColor;
+  ctx.lineWidth = currentTool === 'eraser' ? brushSize * 3 : brushSize;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.globalAlpha = currentTool === 'eraser' ? 1 : 0.9;
+  ctx.stroke();
+  lastX = pos.x; lastY = pos.y;
+}
+
+function setTool(tool) {
+  currentTool = tool;
+  document.getElementById('btnPen').classList.toggle('active', tool === 'pen');
+  document.getElementById('btnEraser').classList.toggle('active', tool === 'eraser');
+}
+
+function setColor(color, el) {
+  currentColor = color;
+  document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active'));
+  if (el) el.classList.add('active');
+  setTool('pen');
+}
+
+document.getElementById('brushSize').addEventListener('input', (e) => {
+  brushSize = parseInt(e.target.value);
+});
+
+function clearCanvas() {
+  fillCanvasBg();
+}
+
+function saveToGallery() {
+  const title = document.getElementById('artTitle').value.trim() || 'Untitled';
+  const dataUrl = canvas.toDataURL('image/png');
+  const gallery = JSON.parse(localStorage.getItem('wb_gallery') || '[]');
+  gallery.unshift({ id: Date.now(), title, dataUrl, date: new Date().toLocaleDateString() });
+  localStorage.setItem('wb_gallery', JSON.stringify(gallery.slice(0, 30)));
+  renderGallery();
+  showToast('saved to gallery ✦');
+  document.getElementById('artTitle').value = '';
+}
+
+function downloadCanvas() {
+  const link = document.createElement('a');
+  link.download = (document.getElementById('artTitle').value || 'webroken-art') + '.png';
+  link.href = canvas.toDataURL();
+  link.click();
+}
+
+function renderGallery() {
+  const gallery = JSON.parse(localStorage.getItem('wb_gallery') || '[]');
+  const grid = document.getElementById('galleryGrid');
+  const empty = document.getElementById('galleryEmpty');
+  if (gallery.length === 0) {
+    if (!empty) {
+      grid.innerHTML = '<div class="gallery-empty" id="galleryEmpty">no pieces yet — be the first to draw something</div>';
+    }
+    return;
+  }
+  grid.innerHTML = gallery.map(item => `
+    <div class="gallery-item">
+      <img src="${item.dataUrl}" alt="${item.title}">
+      <div class="gallery-item-overlay">
+        <div class="gallery-item-title">${item.title}</div>
+        <div style="font-family:var(--ui-font);font-size:0.55rem;letter-spacing:0.15em;color:rgba(255,255,255,0.4);margin-top:4px;text-transform:uppercase">${item.date}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+renderGallery();
+
+// =========================================
+// CONFESSIONS
+// =========================================
+const seedConfessions = [
+  { text: "I still check your old messages when I miss you. It's been two years.", name: "anonymous", date: "3 days ago", likes: 47 },
+  { text: "I told you I was fine. I wasn't. I just didn't want to be a burden.", name: "anonymous", date: "1 week ago", likes: 89 },
+  { text: "You were the first person who made silence feel comfortable.", name: "j.", date: "2 weeks ago", likes: 134 },
+  { text: "Sometimes I rehearse conversations I'll never have with you.", name: "anonymous", date: "1 month ago", likes: 221 },
+];
+
+function getConfessions() {
+  const stored = JSON.parse(localStorage.getItem('wb_confessions') || 'null');
+  if (!stored) {
+    localStorage.setItem('wb_confessions', JSON.stringify(seedConfessions));
+    return seedConfessions;
+  }
+  return stored;
+}
+
+function submitConfession() {
+  const text = document.getElementById('confessionText').value.trim();
+  if (!text) { showToast('write something first'); return; }
+  const anon = document.getElementById('anonCheck').checked;
+  const name = anon ? 'anonymous' : (document.getElementById('confessionName').value.trim() || 'anonymous');
+  const confessions = getConfessions();
+  confessions.unshift({ text, name, date: 'just now', likes: 0 });
+  localStorage.setItem('wb_confessions', JSON.stringify(confessions));
+  document.getElementById('confessionText').value = '';
+  renderConfessions();
+  showToast('whispered into the dark ✦');
+}
+
+function likeConfession(index) {
+  const confessions = getConfessions();
+  confessions[index].likes = (confessions[index].likes || 0) + 1;
+  localStorage.setItem('wb_confessions', JSON.stringify(confessions));
+  renderConfessions();
+}
+
+function renderConfessions() {
+  const confessions = getConfessions();
+  const list = document.getElementById('confessionsList');
+  list.innerHTML = confessions.map((c, i) => `
+    <div class="confession-item">
+      <p class="confession-text">"${c.text}"</p>
+      <div class="confession-meta">
+        <span>— ${c.name}</span>
+        <span>${c.date}</span>
+        <button class="confession-like" onclick="likeConfession(${i})">♥ ${c.likes || 0}</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+renderConfessions();
+
+// =========================================
+// BOUQUET BUILDER
+// =========================================
+const flowerData = [
+  { emoji: '🌹', name: 'Rose', meaning: 'deep love' },
+  { emoji: '🥀', name: 'Wilted Rose', meaning: 'lost love' },
+  { emoji: '🌷', name: 'Tulip', meaning: 'perfect love' },
+  { emoji: '🌸', name: 'Blossom', meaning: 'new beginnings' },
+  { emoji: '🌺', name: 'Hibiscus', meaning: 'delicate beauty' },
+  { emoji: '🌻', name: 'Sunflower', meaning: 'adoration' },
+  { emoji: '🌼', name: 'Daisy', meaning: 'innocence' },
+  { emoji: '💐', name: 'Bouquet', meaning: 'celebration' },
+  { emoji: '🌿', name: 'Fern', meaning: 'sincerity' },
+  { emoji: '🖤', name: 'Black heart', meaning: 'dark love' },
+  { emoji: '🤍', name: 'White heart', meaning: 'pure love' },
+  { emoji: '🍂', name: 'Autumn leaf', meaning: 'letting go' },
+];
+
+let currentBouquet = [];
+
+function renderFlowersGrid() {
+  const grid = document.getElementById('flowersGrid');
+  grid.innerHTML = flowerData.map((f, i) => `
+    <button class="flower-btn" onclick="addFlower(${i})">
+      <span class="flower-emoji">${f.emoji}</span>
+      <span class="flower-name">${f.name}</span>
+      <span class="flower-meaning">${f.meaning}</span>
+    </button>
+  `).join('');
+}
+
+function addFlower(index) {
+  if (currentBouquet.length >= 20) { showToast('bouquet is full'); return; }
+  currentBouquet.push(flowerData[index].emoji);
+  renderBouquetDisplay();
+}
+
+function renderBouquetDisplay() {
+  const display = document.getElementById('bouquetDisplay');
+  if (currentBouquet.length === 0) {
+    display.innerHTML = '<span class="bouquet-display-empty">tap flowers to build your bouquet</span>';
+    return;
+  }
+  display.innerHTML = currentBouquet.map((f, i) => 
+    `<span class="bouquet-flower-item" onclick="removeFlower(${i})" title="remove">${f}</span>`
+  ).join('');
+}
+
+function removeFlower(index) {
+  currentBouquet.splice(index, 1);
+  renderBouquetDisplay();
+}
+
+function clearBouquet() {
+  currentBouquet = [];
+  renderBouquetDisplay();
+}
+
+function sendBouquet() {
+  if (currentBouquet.length === 0) { showToast('add some flowers first'); return; }
+  const to = document.getElementById('bouquetTo').value.trim() || 'someone special';
+  const message = document.getElementById('bouquetMessage').value.trim() || '...';
+  const bouquets = JSON.parse(localStorage.getItem('wb_bouquets') || '[]');
+  bouquets.unshift({ flowers: [...currentBouquet], to, message, date: new Date().toLocaleDateString() });
+  localStorage.setItem('wb_bouquets', JSON.stringify(bouquets.slice(0, 50)));
+  clearBouquet();
+  document.getElementById('bouquetTo').value = '';
+  document.getElementById('bouquetMessage').value = '';
+  renderBouquetGallery();
+  showToast('bouquet sent into the void ✦');
+}
+
+function renderBouquetGallery() {
+  const bouquets = JSON.parse(localStorage.getItem('wb_bouquets') || '[]');
+  const list = document.getElementById('bouquetsList');
+  if (bouquets.length === 0) {
+    list.innerHTML = '<div style="padding:40px;text-align:center;font-style:italic;color:var(--text-muted);font-size:1rem;grid-column:1/-1;background:var(--bg);">no bouquets yet — build one for someone you love</div>';
+    return;
+  }
+  list.innerHTML = bouquets.map(b => `
+    <div class="bouquet-card">
+      <div class="bouquet-flowers-display">${b.flowers.join('')}</div>
+      <div class="bouquet-to">for ${b.to} · ${b.date}</div>
+      <div class="bouquet-msg">"${b.message}"</div>
+    </div>
+  `).join('');
+}
+
+renderFlowersGrid();
+renderBouquetGallery();
+
+// =========================================
+// SEED SOME BOUQUETS IF EMPTY
+// =========================================
+const existingBouquets = JSON.parse(localStorage.getItem('wb_bouquets') || '[]');
+if (existingBouquets.length === 0) {
+  const seeds = [
+    { flowers: ['🌹','🥀','🌿','🖤'], to: 'you know who you are', message: 'I wanted to say this in person. I never did.', date: '2 days ago' },
+    { flowers: ['🌸','🌷','🤍','🌼'], to: 'my person', message: 'thank you for staying when it was hard.', date: '1 week ago' },
+  ];
+  localStorage.setItem('wb_bouquets', JSON.stringify(seeds));
+  renderBouquetGallery();
+}
+</script>
+</body>
+</html>
